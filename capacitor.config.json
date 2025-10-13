@@ -1,0 +1,6 @@
+{
+  "appId": "com.qrinventario.app",
+  "appName": "QR Inventario",
+  "webDir": "dist/spa",
+  "bundledWebRuntime": false
+}

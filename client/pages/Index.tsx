@@ -1,0 +1,330 @@
+import { useEffect, useMemo, useState } from "react";
+import QRScanner from "@/components/qr/QRScanner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+
+interface InventoryItem {
+  id: string; // uuid
+  name: string;
+  sku: string; // from QR or manual
+  quantity: number;
+  location?: string;
+  qr?: string; // raw QR content
+  updatedAt: number;
+}
+
+const STORAGE_KEY = "qr-inventory.items.v1";
+
+function useInventory() {
+  const [items, setItems] = useState<InventoryItem[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) setItems(JSON.parse(raw));
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
+
+  const add = (item: Omit<InventoryItem, "id" | "updatedAt"> & { id?: string }) => {
+    const id = item.id || crypto.randomUUID();
+    const newItem: InventoryItem = { ...(item as any), id, updatedAt: Date.now() };
+    setItems((prev) => [newItem, ...prev]);
+  };
+
+  const update = (id: string, patch: Partial<InventoryItem>) => {
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, ...patch, updatedAt: Date.now() } : it)),
+    );
+  };
+
+  const remove = (id: string) => setItems((prev) => prev.filter((it) => it.id !== id));
+
+  return { items, add, update, remove };
+}
+
+function parseQR(text: string): Partial<InventoryItem> {
+  try {
+    const data = JSON.parse(text);
+    return {
+      name: data.name || data.titulo || "",
+      sku: data.sku || data.codigo || data.id || text,
+      location: data.location || data.ubicacion || "",
+      qr: text,
+    };
+  } catch {
+    return { sku: text, qr: text };
+  }
+}
+
+export default function Index() {
+  const { items, add, update, remove } = useInventory();
+  const [query, setQuery] = useState("");
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Partial<InventoryItem>>({ quantity: 1 });
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (it) =>
+        it.name.toLowerCase().includes(q) ||
+        it.sku.toLowerCase().includes(q) ||
+        (it.location || "").toLowerCase().includes(q),
+    );
+  }, [items, query]);
+
+  const onScan = (text: string) => {
+    setScanError(null);
+    const suggestion = parseQR(text);
+    // if SKU exists, quick increment; else open modal
+    const existing = items.find((it) => it.sku === suggestion.sku);
+    if (existing) {
+      update(existing.id, { quantity: Math.max(0, existing.quantity + 1), qr: text });
+    } else {
+      setDraft({ quantity: 1, ...suggestion });
+      setOpen(true);
+    }
+  };
+
+  const submitDraft = () => {
+    const name = (draft.name || "").trim();
+    const sku = (draft.sku || "").trim();
+    const quantity = Number(draft.quantity || 0);
+    if (!sku || !name) return;
+    // create and add item including photo and qr pointing to item route
+    const id = crypto.randomUUID();
+    const qr = draft.qr || `${window.location.origin}/item/${id}`;
+    const newItem = {
+      id,
+      name,
+      sku,
+      quantity: isNaN(quantity) ? 0 : quantity,
+      location: draft.location || "",
+      qr,
+      photo: draft.photo || null,
+    };
+    add(newItem);
+    setOpen(false);
+    setDraft({ quantity: 1 });
+  };
+
+  return (
+    <section className="space-y-8">
+      <div className="grid gap-6 md:grid-cols-2 items-start">
+        <div className="space-y-4">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+            Inventario con QR
+          </h1>
+          <p className="text-muted-foreground">
+            Escanea códigos QR para agregar o actualizar artículos al instante. También puedes
+            buscar y editar manualmente.
+          </p>
+          <div className="flex gap-2">
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button>Agregar manualmente</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Nuevo artículo</DialogTitle>
+                  <DialogDescription>Completa los datos del artículo</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-2">
+                  <div className="grid gap-2">
+                    <Label htmlFor="sku">Código/SKU</Label>
+                    <Input
+                      id="sku"
+                      value={draft.sku || ""}
+                      onChange={(e) => setDraft((d) => ({ ...d, sku: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Nombre</Label>
+                    <Input
+                      id="name"
+                      value={draft.name || ""}
+                      onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-2 md:grid-cols-2">
+                    <div className="grid gap-2">
+                      <Label htmlFor="qty">Cantidad</Label>
+                      <Input
+                        id="qty"
+                        type="number"
+                        min={0}
+                        value={draft.quantity ?? 0}
+                        onChange={(e) => setDraft((d) => ({ ...d, quantity: Number(e.target.value) }))}
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="loc">Ubicación</Label>
+                      <Input
+                        id="loc"
+                        value={draft.location || ""}
+                        onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label>Foto del objeto</Label>
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm cursor-pointer hover:bg-accent/20">
+                        Tomar foto (cámara)
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            const reader = new FileReader();
+                            reader.onload = () => setDraft((d) => ({ ...d, photo: reader.result as string }));
+                            reader.readAsDataURL(f);
+                          }}
+                        />
+                      </label>
+
+                      <label className="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm cursor-pointer hover:bg-accent/20">
+                        Subir archivo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            const reader = new FileReader();
+                            reader.onload = () => setDraft((d) => ({ ...d, photo: reader.result as string }));
+                            reader.readAsDataURL(f);
+                          }}
+                        />
+                      </label>
+
+                      <div className="ml-auto">
+                        {draft.photo ? (
+                          <img src={draft.photo} alt="preview" className="h-16 w-16 rounded-md object-cover border" />
+                        ) : (
+                          <div className="h-16 w-16 rounded-md border grid place-items-center text-xs text-muted-foreground">No hay foto</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={submitDraft}>Guardar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+
+        <div className="">
+          <QRScanner onResult={onScan} onError={(e) => setScanError(e.message)} />
+          {scanError && (
+            <p className="mt-2 text-xs text-destructive">{scanError}</p>
+          )}
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader className="flex items-center justify-between gap-4 md:flex-row md:items-end">
+          <div className="w-full">
+            <CardTitle className="text-xl">Inventario</CardTitle>
+          </div>
+          <div className="w-full md:w-80">
+            <div className="relative">
+              <Input
+                placeholder="Buscar por nombre, código o ubicación..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="pl-9"
+              />
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {filtered.length === 0 ? (
+            <div className="text-sm text-muted-foreground py-6">No hay artículos. Escanea un QR o agrega uno manualmente.</div>
+          ) : (
+            <ul className="divide-y">
+              {filtered.map((it) => (
+                <li key={it.id} className="py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">
+                      <a href={`/item/${it.id}`} className="font-semibold hover:underline">
+                        {it.name}
+                      </a>
+                      <span className="text-muted-foreground font-normal">• {it.sku}</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => update(it.id, { quantity: Math.max(0, it.quantity - 1) })}
+                    >
+                      -1
+                    </Button>
+                    <span className="w-14 text-center text-sm font-semibold tabular-nums">
+                      {it.quantity}
+                    </span>
+                    <Button
+                      size="sm"
+                      onClick={() => update(it.id, { quantity: it.quantity + 1 })}
+                    >
+                      +1
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigator.clipboard.writeText(it.qr || it.sku)}
+                    >
+                      Copiar QR
+                    </Button>
+                    <Button variant="destructive" size="sm" onClick={() => remove(it.id)}>
+                      Eliminar
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
