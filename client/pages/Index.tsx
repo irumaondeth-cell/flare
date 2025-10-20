@@ -219,7 +219,7 @@ export default function Index() {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Nuevo artículo</DialogTitle>
+                  <DialogTitle>{draft?.id ? 'Editar artículo' : 'Nuevo artículo'}</DialogTitle>
                   <DialogDescription>Completa los datos del artículo</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
