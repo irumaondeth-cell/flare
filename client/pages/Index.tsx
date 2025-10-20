@@ -15,6 +15,13 @@ import {
 } from "@/components/ui/dialog";
 import { generateSku } from "@/lib/utils";
 import { currentUser } from "@/lib/auth";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 
 interface InventoryItem {
   id: string; // uuid
