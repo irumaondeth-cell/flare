@@ -6,7 +6,7 @@ import { currentUser, logout, ensureDefaultAdmin } from "@/lib/auth";
 function Brand() {
   return (
     <Link to="/" className="inline-flex items-center gap-2">
-      <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-accent shadow-inner" />
+      <img src="https://cdn.builder.io/api/v1/image/assets%2Fbc935e2524ea4945a77bead3b9a7fa28%2F02962b66a64f4e07a924abf9c6255520?format=webp&width=800" alt="SBH Logo" className="h-8 w-8 rounded-md object-contain" />
       <span className="font-extrabold tracking-tight text-lg">QR Inventario</span>
     </Link>
   );
