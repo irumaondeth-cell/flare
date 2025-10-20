@@ -14,6 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { generateSku } from "@/lib/utils";
+import { currentUser } from "@/lib/auth";
 
 interface InventoryItem {
   id: string; // uuid
