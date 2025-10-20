@@ -329,7 +329,18 @@ export default function Index() {
                     <p className="text-xs text-muted-foreground truncate">
                       {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate">Registrado por: {it.registeredName || it.registeredBy || "-"} {it.registeredUnidad ? `• ${it.registeredUnidad}` : ""} {it.registeredCargo ? `• ${it.registeredCargo}` : ""}</p>
+                    <div className="text-xs text-muted-foreground truncate flex flex-col md:flex-row md:items-center md:gap-2">
+  <span className="font-semibold">{it.registeredUnidad || "-"}</span>
+  {it.registeredCargo ? <span className="text-xs">• {it.registeredCargo}</span> : null}
+  <details className="ml-0 md:ml-auto">
+    <summary className="cursor-pointer text-xs text-foreground/80">Info</summary>
+    <div className="mt-1 text-xs text-muted-foreground">
+      <div>Registrado por: {it.registeredName || it.registeredBy || "-"}</div>
+      {it.registeredUnidad ? <div>Unidad: {it.registeredUnidad}</div> : null}
+      {it.registeredCargo ? <div>Cargo: {it.registeredCargo}</div> : null}
+    </div>
+  </details>
+</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
