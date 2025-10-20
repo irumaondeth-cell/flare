@@ -342,6 +342,20 @@ export default function Index() {
                       </div>
                     </div>
                   </div>
+                  <div className="hidden md:flex md:flex-1 md:justify-center md:items-center text-xs text-muted-foreground">
+                    <div className="text-center">
+                      <div className="font-semibold">{it.registeredUnidad || "-"}</div>
+                      <div className="mt-1 md:flex md:items-center md:gap-2 md:justify-center">
+                        <span className="truncate">{it.registeredName || it.registeredBy || "-"}</span>
+                        {it.registeredCargo ? (
+                          <>
+                            <span className="text-muted-foreground"> / </span>
+                            <span className="truncate">{it.registeredCargo}</span>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
                       variant="secondary"
