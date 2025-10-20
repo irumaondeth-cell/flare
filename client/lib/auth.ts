@@ -1,7 +1,7 @@
 export interface User {
   username: string;
   password: string; // stored in plain text for demo only
-  role?: "admin" | "user";
+  role?: "admin" | "user" | "registrar";
   name?: string;
   unidadOrganica?: string;
   cargo?: string;
