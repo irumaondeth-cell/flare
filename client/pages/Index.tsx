@@ -144,9 +144,14 @@ export default function Index() {
     const quantity = Number(draft.quantity || 0);
     if (!name) return;
 
-    // Ensure SKU exists and is unique among current items
+    // Ensure SKU exists and is unique among current items (ignore self when editing)
     const baseSku = sku || generateSku(name);
     const existingSet = new Set(items.map((it) => it.sku));
+    if (draft.id) {
+      const self = items.find((it) => it.id === draft.id);
+      if (self && self.sku) existingSet.delete(self.sku);
+    }
+
     let unique = baseSku;
     let counter = 1;
     while (existingSet.has(unique)) {
@@ -155,10 +160,26 @@ export default function Index() {
     }
     sku = unique;
 
-    const id = crypto.randomUUID();
-    const qr = draft.qr || `${window.location.origin}/item/${id}`;
+    // If editing existing item
+    if (draft.id) {
+      const id = draft.id as string;
+      const patch: Partial<InventoryItem> = {
+        name,
+        sku,
+        quantity: isNaN(quantity) ? 0 : quantity,
+        location: draft.location || "",
+        photo: draft.photo || null,
+        qr: draft.qr || `${window.location.origin}/item/${id}`,
+      };
+      update(id, patch);
+      setOpen(false);
+      setDraft({ quantity: 1 });
+      return;
+    }
 
     // registrador info from current user if available
+    const id = crypto.randomUUID();
+    const qr = draft.qr || `${window.location.origin}/item/${id}`;
     const registrador = currentUser();
 
     const newItem: InventoryItem = {
