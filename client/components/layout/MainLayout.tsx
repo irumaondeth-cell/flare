@@ -1,13 +1,25 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { currentUser, logout, ensureDefaultAdmin } from "@/lib/auth";
 
 function Brand() {
   return (
     <Link to="/" className="inline-flex items-center gap-2">
-      <img src="https://cdn.builder.io/api/v1/image/assets%2Fbc935e2524ea4945a77bead3b9a7fa28%2F297f9ef5a3214dd7b29fe12be13c80d8?format=webp&width=800" alt="SBH Logo" className="h-8 w-8 rounded-md object-contain" />
-      <span className="font-extrabold tracking-tight text-lg">QR Inventario</span>
+      <img
+        src="https://cdn.builder.io/api/v1/image/assets%2Fbc935e2524ea4945a77bead3b9a7fa28%2F297f9ef5a3214dd7b29fe12be13c80d8?format=webp&width=800"
+        alt="SBH Logo"
+        className="h-8 w-8 rounded-md object-contain"
+      />
+      <span className="font-extrabold tracking-tight text-lg">
+        QR Inventario
+      </span>
     </Link>
   );
 }
@@ -55,9 +67,19 @@ export default function MainLayout() {
             <NavItem to="/reportes">Reportes</NavItem>
             {user?.role === "admin" && <NavItem to="/users">Usuarios</NavItem>}
             {user ? (
-              <button className="ml-3 text-sm px-3 py-1 rounded-md bg-destructive/10 text-destructive" onClick={onLogout}>Cerrar sesión</button>
+              <button
+                className="ml-3 text-sm px-3 py-1 rounded-md bg-destructive/10 text-destructive"
+                onClick={onLogout}
+              >
+                Cerrar sesión
+              </button>
             ) : (
-              <NavLink to="/login" className="px-3 py-2 rounded-md text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-foreground/5">Iniciar sesión</NavLink>
+              <NavLink
+                to="/login"
+                className="px-3 py-2 rounded-md text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-foreground/5"
+              >
+                Iniciar sesión
+              </NavLink>
             )}
           </nav>
         </div>
@@ -75,7 +97,8 @@ export default function MainLayout() {
       <footer className="border-t bg-background/60">
         <div className="container mx-auto py-6 text-sm text-muted-foreground flex flex-col md:flex-row items-center justify-between gap-2">
           <p>
-            © {new Date().getFullYear()} QR Inventario. Optimizado para lectura de códigos QR.
+            © {new Date().getFullYear()} QR Inventario. Optimizado para lectura
+            de códigos QR.
           </p>
           <p className="text-xs">Hecho con React + Tailwind</p>
         </div>

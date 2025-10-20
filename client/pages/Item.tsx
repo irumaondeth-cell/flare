@@ -23,7 +23,9 @@ export default function Item() {
     return (
       <div className="max-w-3xl mx-auto">
         <h2 className="text-2xl font-bold">Artículo no encontrado</h2>
-        <p className="text-muted-foreground mt-2">Revisa que el código sea correcto.</p>
+        <p className="text-muted-foreground mt-2">
+          Revisa que el código sea correcto.
+        </p>
         <div className="mt-4">
           <Link to="/">
             <Button>Volver</Button>
@@ -46,17 +48,39 @@ export default function Item() {
       <div className="rounded-lg border bg-card p-4">
         <h3 className="text-lg font-semibold">{item.name}</h3>
         <p className="text-sm text-muted-foreground">SKU: {item.sku}</p>
-        <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
-        {item.location && <p className="text-sm text-muted-foreground">Ubicación: {item.location}</p>}
-        {item.registeredUnidad && <p className="text-sm text-muted-foreground font-semibold">Unidad orgánica: {item.registeredUnidad}</p>}
-        {item.registeredCargo && <p className="text-sm text-muted-foreground">Cargo: {item.registeredCargo}</p>}
-        <p className="text-sm text-muted-foreground">Registrado por: {item.registeredName || item.registeredBy || "-"}</p>
+        <p className="text-sm text-muted-foreground">
+          Cantidad: {item.quantity}
+        </p>
+        {item.location && (
+          <p className="text-sm text-muted-foreground">
+            Ubicación: {item.location}
+          </p>
+        )}
+        {item.registeredUnidad && (
+          <p className="text-sm text-muted-foreground font-semibold">
+            Unidad orgánica: {item.registeredUnidad}
+          </p>
+        )}
+        {item.registeredCargo && (
+          <p className="text-sm text-muted-foreground">
+            Cargo: {item.registeredCargo}
+          </p>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Registrado por: {item.registeredName || item.registeredBy || "-"}
+        </p>
         <div className="mt-4">
           <h4 className="text-sm font-medium mb-2">Foto</h4>
           {item.photo ? (
-            <img src={item.photo} alt={item.name} className="w-full rounded-md object-cover" />
+            <img
+              src={item.photo}
+              alt={item.name}
+              className="w-full rounded-md object-cover"
+            />
           ) : (
-            <div className="h-48 w-full grid place-items-center rounded-md bg-muted text-muted-foreground">Sin foto</div>
+            <div className="h-48 w-full grid place-items-center rounded-md bg-muted text-muted-foreground">
+              Sin foto
+            </div>
           )}
         </div>
       </div>
@@ -69,10 +93,14 @@ export default function Item() {
             <Button size="sm">Descargar PNG</Button>
           </a>
           <a href={qrSvgUrl} download={`${item.sku || item.id}.svg`}>
-            <Button variant="outline" size="sm">Descargar SVG</Button>
+            <Button variant="outline" size="sm">
+              Descargar SVG
+            </Button>
           </a>
         </div>
-        <div className="mt-2 text-xs text-muted-foreground">QR apunta a: {qrText}</div>
+        <div className="mt-2 text-xs text-muted-foreground">
+          QR apunta a: {qrText}
+        </div>
       </div>
     </div>
   );

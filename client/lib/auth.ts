@@ -27,7 +27,12 @@ function writeUsers(users: User[]) {
 export function ensureDefaultAdmin() {
   const users = readUsers();
   if (!users.find((u) => u.username === "admin")) {
-    users.unshift({ username: "admin", password: "123456", role: "admin", name: "Administrador" });
+    users.unshift({
+      username: "admin",
+      password: "123456",
+      role: "admin",
+      name: "Administrador",
+    });
     writeUsers(users);
   }
 }
@@ -48,7 +53,9 @@ export function listUsers() {
 
 export function login(username: string, password: string) {
   const users = readUsers();
-  const u = users.find((x) => x.username === username && x.password === password);
+  const u = users.find(
+    (x) => x.username === username && x.password === password,
+  );
   if (!u) throw new Error("Credenciales inválidas");
   localStorage.setItem(SESSION_KEY, JSON.stringify({ username: u.username }));
   return u;

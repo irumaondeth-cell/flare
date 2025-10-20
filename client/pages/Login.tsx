@@ -30,8 +30,17 @@ export default function Login() {
     <div className="max-w-md mx-auto">
       <h2 className="text-2xl font-bold mb-4">Iniciar sesión</h2>
       <form onSubmit={onSubmit} className="grid gap-3">
-        <Input placeholder="Usuario" value={username} onChange={(e) => setUsername(e.target.value)} />
-        <Input placeholder="Contraseña" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Input
+          placeholder="Usuario"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        <Input
+          placeholder="Contraseña"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         {error && <div className="text-destructive text-sm">{error}</div>}
         <div className="flex gap-2">
           <Button type="submit">Entrar</Button>

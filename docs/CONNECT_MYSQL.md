@@ -87,8 +87,8 @@ En producción, configura estas variables en el entorno de tu proveedor (Netlify
 Crea `server/lib/db.ts` con este contenido:
 
 ```ts
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
+import mysql from "mysql2/promise";
+import dotenv from "dotenv";
 dotenv.config();
 
 const pool = mysql.createPool({
@@ -111,54 +111,85 @@ export default pool;
 Crea `server/routes/items.ts` y registra en `server/index.ts`:
 
 ```ts
-import { RequestHandler } from 'express';
-import pool from '../lib/db.js';
-import crypto from 'crypto';
+import { RequestHandler } from "express";
+import pool from "../lib/db.js";
+import crypto from "crypto";
 
 export const listItems: RequestHandler = async (req, res) => {
-  const [rows] = await pool.query('SELECT * FROM items ORDER BY updatedAt DESC');
+  const [rows] = await pool.query(
+    "SELECT * FROM items ORDER BY updatedAt DESC",
+  );
   res.json(rows);
 };
 
 export const createItem: RequestHandler = async (req, res) => {
-  const { name, sku, quantity = 1, location, qr, registeredBy, registeredName, registeredUnidad, registeredCargo, status = 'active' } = req.body;
-  if (!sku) return res.status(400).json({ message: 'sku required' });
+  const {
+    name,
+    sku,
+    quantity = 1,
+    location,
+    qr,
+    registeredBy,
+    registeredName,
+    registeredUnidad,
+    registeredCargo,
+    status = "active",
+  } = req.body;
+  if (!sku) return res.status(400).json({ message: "sku required" });
   const id = crypto.randomUUID();
   const ts = Date.now();
   try {
     await pool.query(
       `INSERT INTO items (id,name,sku,quantity,location,qr,registeredBy,registeredName,registeredUnidad,registeredCargo,status,updatedAt,createdAt)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, name || '', sku, Number(quantity), location || null, qr || null, registeredBy || null, registeredName || null, registeredUnidad || null, registeredCargo || null, status, ts, ts]
+      [
+        id,
+        name || "",
+        sku,
+        Number(quantity),
+        location || null,
+        qr || null,
+        registeredBy || null,
+        registeredName || null,
+        registeredUnidad || null,
+        registeredCargo || null,
+        status,
+        ts,
+        ts,
+      ],
     );
-    const [[row]] = await pool.query('SELECT * FROM items WHERE id = ?', [id]);
+    const [[row]] = await pool.query("SELECT * FROM items WHERE id = ?", [id]);
     res.status(201).json(row);
   } catch (err: any) {
-    if (err?.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ message: 'SKU ya existe' });
+    if (err?.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "SKU ya existe" });
     }
     console.error(err);
-    res.status(500).json({ message: 'Error interno' });
+    res.status(500).json({ message: "Error interno" });
   }
 };
 
 export const updateItem: RequestHandler = async (req, res) => {
   const { id } = req.params;
   const patch = req.body;
-  if (!id) return res.status(400).json({ message: 'id required' });
+  if (!id) return res.status(400).json({ message: "id required" });
   try {
     const fields = Object.keys(patch);
-    if (fields.length === 0) return res.status(400).json({ message: 'no fields' });
+    if (fields.length === 0)
+      return res.status(400).json({ message: "no fields" });
     const values = fields.map((f) => (patch as any)[f]);
-    const setClause = fields.map((f) => `${f} = ?`).join(', ');
+    const setClause = fields.map((f) => `${f} = ?`).join(", ");
     values.push(Date.now());
     values.push(id);
-    await pool.query(`UPDATE items SET ${setClause}, updatedAt = ? WHERE id = ?`, values);
-    const [[row]] = await pool.query('SELECT * FROM items WHERE id = ?', [id]);
+    await pool.query(
+      `UPDATE items SET ${setClause}, updatedAt = ? WHERE id = ?`,
+      values,
+    );
+    const [[row]] = await pool.query("SELECT * FROM items WHERE id = ?", [id]);
     res.json(row);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Error interno' });
+    res.status(500).json({ message: "Error interno" });
   }
 };
 ```
@@ -166,10 +197,10 @@ export const updateItem: RequestHandler = async (req, res) => {
 En `server/index.ts` (o el archivo que inicializa Express) registra:
 
 ```ts
-import { listItems, createItem, updateItem } from './routes/items';
-app.get('/api/items', listItems);
-app.post('/api/items', createItem);
-app.patch('/api/items/:id', updateItem);
+import { listItems, createItem, updateItem } from "./routes/items";
+app.get("/api/items", listItems);
+app.post("/api/items", createItem);
+app.patch("/api/items/:id", updateItem);
 ```
 
 ---
@@ -179,23 +210,30 @@ app.patch('/api/items/:id', updateItem);
 Reemplaza las lecturas/escrituras directas a `localStorage` por llamadas a la API:
 
 - Listar items:
+
 ```ts
-const res = await fetch('/api/items');
+const res = await fetch("/api/items");
 const items = await res.json();
 ```
 
 - Crear item (ejecutado desde el formulario/submit):
+
 ```ts
-await fetch('/api/items', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+await fetch("/api/items", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(payload),
 });
 ```
 
 - Actualizar item:
+
 ```ts
-await fetch(`/api/items/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+await fetch(`/api/items/${id}`, {
+  method: "PATCH",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(patch),
+});
 ```
 
 Ajusta `useInventory()` para cargar al montar y para llamar a estos endpoints en `add`/`update`.
@@ -208,19 +246,34 @@ Si tienes datos en localStorage puedes exportarlos y migrar con un script Node:
 
 ```js
 // scripts/migrateLocalToDb.js
-import pool from '../server/lib/db.js';
-import crypto from 'crypto';
+import pool from "../server/lib/db.js";
+import crypto from "crypto";
 const raw = JSON.parse(/* pega aquí el JSON exportado de localStorage */);
 for (const it of raw) {
   try {
     const id = it.id || crypto.randomUUID();
     const ts = Date.now();
-    await pool.query(`INSERT INTO items (id,name,sku,quantity,location,qr,registeredBy,registeredName,registeredUnidad,registeredCargo,status,updatedAt,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [id, it.name || '', it.sku || '', it.quantity || 1, it.location || null, it.qr || null, it.registeredBy || null, it.registeredName || null, it.registeredUnidad || null, it.registeredCargo || null, it.status || 'active', it.updatedAt || ts, it.createdAt || ts]
+    await pool.query(
+      `INSERT INTO items (id,name,sku,quantity,location,qr,registeredBy,registeredName,registeredUnidad,registeredCargo,status,updatedAt,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        id,
+        it.name || "",
+        it.sku || "",
+        it.quantity || 1,
+        it.location || null,
+        it.qr || null,
+        it.registeredBy || null,
+        it.registeredName || null,
+        it.registeredUnidad || null,
+        it.registeredCargo || null,
+        it.status || "active",
+        it.updatedAt || ts,
+        it.createdAt || ts,
+      ],
     );
   } catch (e) {
-    if (e?.code === 'ER_DUP_ENTRY') continue; // ya existe sku
-    console.error('error migrating', e);
+    if (e?.code === "ER_DUP_ENTRY") continue; // ya existe sku
+    console.error("error migrating", e);
   }
 }
 process.exit(0);
