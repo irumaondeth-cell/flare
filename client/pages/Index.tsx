@@ -297,6 +297,35 @@ export default function Index() {
           </div>
         </div>
 
+        <div className="flex flex-col md:flex-row md:items-center gap-2">
+          <div className="w-full md:w-80">
+            <Input placeholder="Buscar por nombre, código o ubicación..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+
+          <select value={filterUnidad} onChange={(e) => setFilterUnidad(e.target.value)} className="border rounded-md px-2 py-1 bg-white">
+            <option value="all">Todas las Unidades</option>
+            {Array.from(new Set(items.map((it) => it.registeredUnidad).filter(Boolean))).map((u) => (
+              <option key={u} value={u as string}>{u}</option>
+            ))}
+          </select>
+
+          <select value={filterCargo} onChange={(e) => setFilterCargo(e.target.value)} className="border rounded-md px-2 py-1 bg-white">
+            <option value="all">Todos los Cargos</option>
+            {Array.from(new Set(items.map((it) => it.registeredCargo).filter(Boolean))).map((c) => (
+              <option key={c} value={c as string}>{c}</option>
+            ))}
+          </select>
+
+          <select value={filterUser} onChange={(e) => setFilterUser(e.target.value)} className="border rounded-md px-2 py-1 bg-white">
+            <option value="all">Todos los Usuarios</option>
+            {Array.from(new Set(items.map((it) => it.registeredBy || it.registeredName).filter(Boolean))).map((u) => (
+              <option key={u} value={u as string}>{u}</option>
+            ))}
+          </select>
+
+          <div className="text-xs text-muted-foreground ml-2">Filtros aplicados: {filterUnidad !== 'all' && filterUnidad}{filterCargo !== 'all' && ` • ${filterCargo}`}{filterUser !== 'all' && ` • ${filterUser}`}</div>
+        </div>
+
         <div className="">
           <QRScanner onResult={onScan} onError={(e) => setScanError(e.message)} />
           {scanError && (
