@@ -93,6 +93,11 @@ export default function Index() {
     } catch {}
   }, [badgeColor]);
 
+  // Filters
+  const [filterUnidad, setFilterUnidad] = useState<string>('all');
+  const [filterCargo, setFilterCargo] = useState<string>('all');
+  const [filterUser, setFilterUser] = useState<string>('all');
+
   // Auto-generate SKU when opening manual add dialog and when name changes
   useEffect(() => {
     if (open) {
