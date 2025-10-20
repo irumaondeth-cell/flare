@@ -1,5 +1,8 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { currentUser, logout, ensureDefaultAdmin } from "@/lib/auth";
+import { useEffect, useState } from "react";
 
 function Brand() {
   return (
