@@ -11,6 +11,8 @@ import NotFound from "./pages/NotFound";
 import MainLayout from "@/components/layout/MainLayout";
 import Reportes from "@/pages/Reportes";
 import Item from "@/pages/Item";
+import Login from "@/pages/Login";
+import Users from "@/pages/Users";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +27,8 @@ const App = () => (
             <Route index element={<Index />} />
             <Route path="reportes" element={<Reportes />} />
             <Route path="item/:id" element={<Item />} />
+            <Route path="users" element={<Users />} />
+            <Route path="login" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
