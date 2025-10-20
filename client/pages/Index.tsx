@@ -438,6 +438,7 @@ export default function Index() {
                   </div>
 
                   <div className="flex items-center gap-2 justify-end">
+                    <Button variant="ghost" size="sm" onClick={() => { setDraft(it); setOpen(true); }}>Editar</Button>
                     <Button
                       variant="secondary"
                       size="sm"
