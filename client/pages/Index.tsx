@@ -137,16 +137,7 @@ export default function Index() {
     const qr = draft.qr || `${window.location.origin}/item/${id}`;
 
     // registrador info from current user if available
-    let registrador = null;
-    try {
-      // lazy import to avoid circular
-      // @ts-ignore
-      const { currentUser } = await import("@/lib/auth");
-      // @ts-ignore
-      registrador = currentUser();
-    } catch {
-      registrador = null;
-    }
+    const registrador = currentUser();
 
     const newItem: InventoryItem = {
       id,
