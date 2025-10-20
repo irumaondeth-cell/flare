@@ -339,14 +339,19 @@ export default function Index() {
                     <div className="text-xs text-muted-foreground truncate flex flex-col md:flex-row md:items-center md:gap-2">
   <span className="font-semibold">{it.registeredUnidad || "-"}</span>
   {it.registeredCargo ? <span className="text-xs">• {it.registeredCargo}</span> : null}
-  <details className="ml-0 md:ml-auto">
-    <summary className="cursor-pointer text-xs text-foreground/80">Info</summary>
-    <div className="mt-1 text-xs text-muted-foreground">
-      <div>Registrado por: {it.registeredName || it.registeredBy || "-"}</div>
-      {it.registeredUnidad ? <div>Unidad: {it.registeredUnidad}</div> : null}
-      {it.registeredCargo ? <div>Cargo: {it.registeredCargo}</div> : null}
-    </div>
-  </details>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button className="ml-0 md:ml-auto inline-flex items-center rounded-md p-1 hover:bg-muted/10">
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" sideOffset={6}>
+      <DropdownMenuLabel>Info del registrador</DropdownMenuLabel>
+      <DropdownMenuItem className="cursor-default">Registrado por: {it.registeredName || it.registeredBy || "-"}</DropdownMenuItem>
+      {it.registeredUnidad ? <DropdownMenuItem className="cursor-default">Unidad: {it.registeredUnidad}</DropdownMenuItem> : null}
+      {it.registeredCargo ? <DropdownMenuItem className="cursor-default">Cargo: {it.registeredCargo}</DropdownMenuItem> : null}
+    </DropdownMenuContent>
+  </DropdownMenu>
 </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
