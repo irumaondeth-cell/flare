@@ -343,7 +343,7 @@ export default function Index() {
           ) : (
             <ul className="divide-y">
               {filtered.map((it) => (
-                <li key={it.id} className="py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <li key={it.id} className="py-3 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] md:items-center gap-2">
                   <div className="min-w-0">
                     <p className="font-medium truncate">
                       <a href={`/item/${it.id}`} className="font-semibold hover:underline">
@@ -354,33 +354,24 @@ export default function Index() {
                     <p className="text-xs text-muted-foreground truncate">
                       {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
                     </p>
-                    <div className="text-xs text-muted-foreground">
-                      <div className="flex justify-center">
-                        <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${badgeColor === 'teal' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}`}>{it.registeredUnidad || '-'}</span>
-                      </div>
-                      <div className="mt-1 md:mt-0 md:flex md:items-center md:gap-2 md:justify-center">
-                        <span className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredName || it.registeredBy || '-'}</span>
-                        {it.registeredCargo ? (
-                          <span className={`inline-block ml-2 px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredCargo}</span>
-                        ) : null}
-                      </div>
-                    </div>
                   </div>
-                  <div className="hidden md:flex md:flex-1 md:justify-center md:items-center text-xs text-muted-foreground">
+
+                  <div className="flex justify-center">
                     <div className="text-center">
-                      <div className="font-semibold">{it.registeredUnidad || "-"}</div>
-                      <div className="mt-1 md:flex md:items-center md:gap-2 md:justify-center">
-                        <span className="truncate">{it.registeredName || it.registeredBy || "-"}</span>
+                      <div className={`inline-flex items-center justify-center gap-2 px-2 py-0.5 rounded-md text-xs font-semibold ${badgeColor === 'teal' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}`}>
+                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/></svg>
+                        <span>{it.registeredUnidad || '-'}</span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-center gap-2">
+                        <div className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredName || it.registeredBy || '-'}</div>
                         {it.registeredCargo ? (
-                          <>
-                            <span className="text-muted-foreground"> / </span>
-                            <span className="truncate">{it.registeredCargo}</span>
-                          </>
+                          <div className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredCargo}</div>
                         ) : null}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+
+                  <div className="flex items-center gap-2 justify-end">
                     <Button
                       variant="secondary"
                       size="sm"
