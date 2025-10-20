@@ -23,6 +23,11 @@ interface InventoryItem {
   location?: string;
   qr?: string; // raw QR content
   updatedAt: number;
+  // registrador info
+  registeredBy?: string;
+  registeredName?: string;
+  registeredUnidad?: string;
+  registeredCargo?: string;
 }
 
 const STORAGE_KEY = "qr-inventory.items.v1";
@@ -129,7 +134,20 @@ export default function Index() {
 
     const id = crypto.randomUUID();
     const qr = draft.qr || `${window.location.origin}/item/${id}`;
-    const newItem = {
+
+    // registrador info from current user if available
+    let registrador = null;
+    try {
+      // lazy import to avoid circular
+      // @ts-ignore
+      const { currentUser } = await import("@/lib/auth");
+      // @ts-ignore
+      registrador = currentUser();
+    } catch {
+      registrador = null;
+    }
+
+    const newItem: InventoryItem = {
       id,
       name,
       sku,
@@ -137,6 +155,11 @@ export default function Index() {
       location: draft.location || "",
       qr,
       photo: draft.photo || null,
+      updatedAt: Date.now(),
+      registeredBy: registrador?.username,
+      registeredName: registrador?.name,
+      registeredUnidad: registrador?.unidadOrganica,
+      registeredCargo: registrador?.cargo,
     };
     add(newItem);
     setOpen(false);
@@ -314,6 +337,7 @@ export default function Index() {
                     <p className="text-xs text-muted-foreground truncate">
                       {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
                     </p>
+                    <p className="text-xs text-muted-foreground truncate">Registrado por: {it.registeredName || it.registeredBy || "-"} {it.registeredUnidad ? `• ${it.registeredUnidad}` : ""} {it.registeredCargo ? `• ${it.registeredCargo}` : ""}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
