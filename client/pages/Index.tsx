@@ -324,8 +324,29 @@ export default function Index() {
             ))}
           </select>
 
-          <div className="text-xs text-muted-foreground ml-2">Filtros aplicados: {filterUnidad !== 'all' && filterUnidad}{filterCargo !== 'all' && ` • ${filterCargo}`}{filterUser !== 'all' && ` • ${filterUser}`}</div>
+          <div className="flex items-center gap-2">
+            <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">Info</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Ayuda - Filtros</DialogTitle>
+                </DialogHeader>
+                <div className="text-sm text-muted-foreground">
+                  Usa los filtros para reducir la lista por Unidad orgánica, Cargo o Usuario. El buscador permite buscar por nombre, SKU o ubicación.
+                </div>
+                <DialogFooter>
+                  <Button onClick={() => setInfoOpen(false)}>Cerrar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Button variant="ghost" size="sm" onClick={() => { setFilterUnidad('all'); setFilterCargo('all'); setFilterUser('all'); setQuery(''); }}>Limpiar</Button>
+          </div>
         </div>
+
+        <div className="text-xs text-muted-foreground mt-1">Información: selecciona filtros para refinar resultados; pulsa "Info" para más detalles.</div>
 
         <div className="">
           <QRScanner onResult={onScan} onError={(e) => setScanError(e.message)} />
