@@ -32,6 +32,20 @@ function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
 }
 
 export default function MainLayout() {
+  const nav = useNavigate();
+  const [user, setUser] = useState<any | null>(null);
+
+  useEffect(() => {
+    ensureDefaultAdmin();
+    setUser(currentUser());
+  }, []);
+
+  const onLogout = () => {
+    logout();
+    setUser(null);
+    nav("/login");
+  };
+
   return (
     <div className="min-h-dvh grid grid-rows-[auto_1fr_auto] bg-background text-foreground">
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -40,6 +54,12 @@ export default function MainLayout() {
           <nav className="flex items-center gap-1">
             <NavItem to="/">Inicio</NavItem>
             <NavItem to="/reportes">Reportes</NavItem>
+            {user?.role === "admin" && <NavItem to="/users">Usuarios</NavItem>}
+            {user ? (
+              <button className="ml-3 text-sm px-3 py-1 rounded-md bg-destructive/10 text-destructive" onClick={onLogout}>Cerrar sesión</button>
+            ) : (
+              <NavLink to="/login" className="px-3 py-2 rounded-md text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-foreground/5">Iniciar sesión</NavLink>
+            )}
           </nav>
         </div>
       </header>
