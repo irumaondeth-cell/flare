@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createUser, listUsers, ensureDefaultAdmin, currentUser } from "@/lib/auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 export default function Users() {
   const nav = useNavigate();
   const [users, setUsers] = useState<any[]>([]);
-  const [form, setForm] = useState({ username: "", password: "", name: "", unidad: "", cargo: "" });
+  const [form, setForm] = useState({ username: "", password: "", name: "", unidad: "", cargo: "", role: "registrar" });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,8 +23,8 @@ export default function Users() {
   const submit = (e: any) => {
     e.preventDefault();
     try {
-      createUser({ username: form.username.trim(), password: form.password || "", role: "user", name: form.name, unidadOrganica: form.unidad, cargo: form.cargo });
-      setForm({ username: "", password: "", name: "", unidad: "", cargo: "" });
+      createUser({ username: form.username.trim(), password: form.password || "", role: form.role as any, name: form.name, unidadOrganica: form.unidad, cargo: form.cargo });
+      setForm({ username: "", password: "", name: "", unidad: "", cargo: "", role: "registrar" });
       reload();
       setError(null);
     } catch (err: any) {
@@ -45,9 +46,16 @@ export default function Users() {
           <Input placeholder="Nombre" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} />
           <Input placeholder="Unidad orgánica" value={form.unidad} onChange={(e) => setForm((s) => ({ ...s, unidad: e.target.value }))} />
           <Input placeholder="Cargo" value={form.cargo} onChange={(e) => setForm((s) => ({ ...s, cargo: e.target.value }))} />
+
+          <select value={form.role} onChange={(e) => setForm((s) => ({ ...s, role: e.target.value }))} className="border rounded-md px-2 py-1">
+            <option value="registrar">Registrador (puede registrar artículos)</option>
+            <option value="user">Usuario</option>
+            <option value="admin">Administrador</option>
+          </select>
+
           <div className="md:col-span-2 flex gap-2">
             <Button type="submit">Crear usuario</Button>
-            <Button variant="outline" onClick={() => { setForm({ username: "", password: "", name: "", unidad: "", cargo: "" }); setError(null); }}>Limpiar</Button>
+            <Button variant="outline" onClick={() => { setForm({ username: "", password: "", name: "", unidad: "", cargo: "", role: "registrar" }); setError(null); }}>Limpiar</Button>
           </div>
           {error && <div className="text-destructive">{error}</div>}
         </form>
