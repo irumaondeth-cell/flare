@@ -13,6 +13,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { generateSku } from "@/lib/utils";
 
 interface InventoryItem {
   id: string; // uuid
@@ -78,6 +79,13 @@ export default function Index() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<InventoryItem>>({ quantity: 1 });
 
+  // Auto-generate SKU when opening manual add dialog and when name changes
+  useEffect(() => {
+    if (open) {
+      setDraft((d) => ({ ...d, sku: generateSku(d.name || "") }));
+    }
+  }, [open]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
@@ -104,10 +112,21 @@ export default function Index() {
 
   const submitDraft = () => {
     const name = (draft.name || "").trim();
-    const sku = (draft.sku || "").trim();
+    let sku = (draft.sku || "").trim();
     const quantity = Number(draft.quantity || 0);
-    if (!sku || !name) return;
-    // create and add item including photo and qr pointing to item route
+    if (!name) return;
+
+    // Ensure SKU exists and is unique among current items
+    const baseSku = sku || generateSku(name);
+    const existingSet = new Set(items.map((it) => it.sku));
+    let unique = baseSku;
+    let counter = 1;
+    while (existingSet.has(unique)) {
+      unique = `${baseSku}-${String(counter).padStart(2, "0")}`;
+      counter += 1;
+    }
+    sku = unique;
+
     const id = crypto.randomUUID();
     const qr = draft.qr || `${window.location.origin}/item/${id}`;
     const newItem = {
@@ -147,11 +166,11 @@ export default function Index() {
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="sku">Código/SKU</Label>
+                    <Label htmlFor="sku">Código/SKU (automático)</Label>
                     <Input
                       id="sku"
                       value={draft.sku || ""}
-                      onChange={(e) => setDraft((d) => ({ ...d, sku: e.target.value }))}
+                      readOnly
                     />
                   </div>
                   <div className="grid gap-2">
@@ -159,7 +178,12 @@ export default function Index() {
                     <Input
                       id="name"
                       value={draft.name || ""}
-                      onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                      onChange={(e) =>
+                        setDraft((d) => {
+                          const name = e.target.value;
+                          return { ...d, name, sku: generateSku(name) };
+                        })
+                      }
                     />
                   </div>
                   <div className="grid gap-2 md:grid-cols-2">
