@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import QRScanner from "@/components/qr/QRScanner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,6 +85,14 @@ export default function Index() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<InventoryItem>>({ quantity: 1 });
+
+  // Badge color for registrador info (teal or blue)
+  const [badgeColor, setBadgeColor] = useState<'teal' | 'blue'>(() => (localStorage.getItem('registradorBadgeColor') as 'teal' | 'blue') || 'teal');
+  useEffect(() => {
+    try {
+      localStorage.setItem('registradorBadgeColor', badgeColor);
+    } catch {}
+  }, [badgeColor]);
 
   // Auto-generate SKU when opening manual add dialog and when name changes
   useEffect(() => {
@@ -295,7 +304,7 @@ export default function Index() {
                 placeholder="Buscar por nombre, código o ubicación..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="pl-9"
+                className="pl-9 pr-24"
               />
               <svg
                 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
@@ -309,6 +318,23 @@ export default function Index() {
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
+
+              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={badgeColor === 'teal'}
+                  onClick={() => setBadgeColor('teal')}
+                  className={`h-6 w-6 rounded-full flex items-center justify-center ${badgeColor === 'teal' ? 'ring-2 ring-offset-1 ring-teal-500' : ''} bg-teal-400`}
+                  title="Teal"
+                />
+                <button
+                  type="button"
+                  aria-pressed={badgeColor === 'blue'}
+                  onClick={() => setBadgeColor('blue')}
+                  className={`h-6 w-6 rounded-full flex items-center justify-center ${badgeColor === 'blue' ? 'ring-2 ring-offset-1 ring-blue-500' : ''} bg-blue-400`}
+                  title="Blue"
+                />
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -330,14 +356,13 @@ export default function Index() {
                       {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
                     </p>
                     <div className="text-xs text-muted-foreground">
-                      <div className="font-semibold">{it.registeredUnidad || "-"}</div>
-                      <div className="mt-1 md:mt-0 md:flex md:items-center md:gap-2">
-                        <span className="truncate">{it.registeredName || it.registeredBy || "-"}</span>
+                      <div className="flex justify-center">
+                        <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${badgeColor === 'teal' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}`}>{it.registeredUnidad || '-'}</span>
+                      </div>
+                      <div className="mt-1 md:mt-0 md:flex md:items-center md:gap-2 md:justify-center">
+                        <span className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredName || it.registeredBy || '-'}</span>
                         {it.registeredCargo ? (
-                          <>
-                            <span className="hidden md:inline text-muted-foreground">/</span>
-                            <span className="truncate">{it.registeredCargo}</span>
-                          </>
+                          <span className={`inline-block ml-2 px-2 py-0.5 rounded-md text-xs ${badgeColor === 'teal' ? 'bg-teal-50 text-teal-700' : 'bg-blue-50 text-blue-700'}`}>{it.registeredCargo}</span>
                         ) : null}
                       </div>
                     </div>
