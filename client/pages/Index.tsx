@@ -329,16 +329,17 @@ export default function Index() {
                     <p className="text-xs text-muted-foreground truncate">
                       {it.location ? `Ubicación: ${it.location}` : "Sin ubicación"}
                     </p>
-                    <div className="text-xs text-muted-foreground truncate flex items-center gap-2">
-                      <span className="font-semibold">{it.registeredUnidad || "-"}</span>
-                      <span className="text-muted-foreground">/</span>
-                      <span className="truncate">{it.registeredName || it.registeredBy || "-"}</span>
-                      {it.registeredCargo ? (
-                        <>
-                          <span className="text-muted-foreground">/</span>
-                          <span className="truncate">{it.registeredCargo}</span>
-                        </>
-                      ) : null}
+                    <div className="text-xs text-muted-foreground">
+                      <div className="font-semibold">{it.registeredUnidad || "-"}</div>
+                      <div className="mt-1 md:mt-0 md:flex md:items-center md:gap-2">
+                        <span className="truncate">{it.registeredName || it.registeredBy || "-"}</span>
+                        {it.registeredCargo ? (
+                          <>
+                            <span className="hidden md:inline text-muted-foreground">/</span>
+                            <span className="truncate">{it.registeredCargo}</span>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
