@@ -48,6 +48,9 @@ export default function Item() {
         <p className="text-sm text-muted-foreground">SKU: {item.sku}</p>
         <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
         {item.location && <p className="text-sm text-muted-foreground">Ubicación: {item.location}</p>}
+        <p className="text-sm text-muted-foreground">Registrado por: {item.registeredName || item.registeredBy || "-"}</p>
+        {item.registeredUnidad && <p className="text-sm text-muted-foreground">Unidad orgánica: {item.registeredUnidad}</p>}
+        {item.registeredCargo && <p className="text-sm text-muted-foreground">Cargo: {item.registeredCargo}</p>}
         <div className="mt-4">
           <h4 className="text-sm font-medium mb-2">Foto</h4>
           {item.photo ? (
