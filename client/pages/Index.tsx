@@ -97,6 +97,7 @@ export default function Index() {
   const [filterUnidad, setFilterUnidad] = useState<string>('all');
   const [filterCargo, setFilterCargo] = useState<string>('all');
   const [filterUser, setFilterUser] = useState<string>('all');
+  const [infoOpen, setInfoOpen] = useState(false);
 
   // Auto-generate SKU when opening manual add dialog and when name changes
   useEffect(() => {
