@@ -107,14 +107,22 @@ export default function Index() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (it) =>
-        it.name.toLowerCase().includes(q) ||
-        it.sku.toLowerCase().includes(q) ||
-        (it.location || "").toLowerCase().includes(q),
-    );
-  }, [items, query]);
+
+    return items.filter((it) => {
+      // text search
+      const matchesQuery = !q || it.name.toLowerCase().includes(q) || it.sku.toLowerCase().includes(q) || (it.location || "").toLowerCase().includes(q);
+      if (!matchesQuery) return false;
+
+      // unidad filter
+      if (filterUnidad !== 'all' && (it.registeredUnidad || '') !== filterUnidad) return false;
+      // cargo filter
+      if (filterCargo !== 'all' && (it.registeredCargo || '') !== filterCargo) return false;
+      // user filter
+      if (filterUser !== 'all' && (it.registeredBy || it.registeredName || '') !== filterUser) return false;
+
+      return true;
+    });
+  }, [items, query, filterUnidad, filterCargo, filterUser]);
 
   const onScan = (text: string) => {
     setScanError(null);
